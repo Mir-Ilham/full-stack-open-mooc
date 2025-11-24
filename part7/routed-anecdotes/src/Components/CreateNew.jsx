@@ -1,10 +1,14 @@
 /* eslint-disable react/prop-types */
 import { useState } from 'react'
 
+import { useNavigate } from 'react-router-dom'
+
 const CreateNew = (props) => {
   const [content, setContent] = useState('')
   const [author, setAuthor] = useState('')
   const [info, setInfo] = useState('')
+  
+  const navigate = useNavigate()
 
 
   const handleSubmit = (e) => {
@@ -15,6 +19,7 @@ const CreateNew = (props) => {
       info,
       votes: 0
     })
+    navigate('/anecdotes')
   }
 
   return (
