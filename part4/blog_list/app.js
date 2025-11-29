@@ -15,11 +15,12 @@ const mongoUrl = config.MONGODB_URI
 
 mongoose.set('strictQuery', false)
 
-mongoose.connect(mongoUrl)
-  .then(result => {
+mongoose
+  .connect(mongoUrl)
+  .then((result) => {
     logger.info('Connected to MongoDB.')
   })
-  .catch(error => {
+  .catch((error) => {
     logger.error('Error connecting to MongoDB:', error.message)
   })
 
@@ -35,7 +36,8 @@ if (process.env.NODE_ENV !== 'test') {
     return ' '
   })
 
-  const format = ':method :url :status :res[content-length] - :response-time ms :post-data'
+  const format =
+    ':method :url :status :res[content-length] - :response-time ms :post-data'
 
   app.use(morgan(format))
 }

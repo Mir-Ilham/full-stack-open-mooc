@@ -4,8 +4,11 @@ const Blog = require('../models/blog')
 const { userExtractor } = require('../utils/middleware')
 
 blogsRouter.get('/', async (request, response) => {
-  const blogs = await Blog
-    .find({}).populate('user', { username: 1, name: 1, id: 1 })
+  const blogs = await Blog.find({}).populate('user', {
+    username: 1,
+    name: 1,
+    id: 1
+  })
   response.json(blogs)
 })
 
@@ -17,13 +20,11 @@ blogsRouter.post('/', userExtractor, async (request, response) => {
     return response.status(400).json({ error: 'userId missing or not valid' })
   }
 
-  if (!blog.likes)
-    blog.likes = 0
+  if (!blog.likes) blog.likes = 0
 
   blog.user = user._id
 
-  if (!blog.title || !blog.url)
-    return response.status(400).end()
+  if (!blog.title || !blog.url) return response.status(400).end()
 
   const savedBlog = await blog.save()
   user.blogs = user.blogs.concat(savedBlog._id)

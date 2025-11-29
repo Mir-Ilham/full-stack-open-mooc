@@ -14,12 +14,12 @@ describe('<Blog />', () => {
       }
     }
 
-    render(<Blog blog={blog} currentUser={blog.user.username}/>)
+    render(<Blog blog={blog} currentUser={blog.user.username} />)
 
     let elements = screen.getAllByText('The dawn of AI', { exact: false })
     expect(elements[0]).toBeVisible()
 
-    elements = screen.getAllByText('MHM Ilham', { exact : false })
+    elements = screen.getAllByText('MHM Ilham', { exact: false })
     expect(elements[0]).toBeVisible()
   })
 
@@ -34,7 +34,7 @@ describe('<Blog />', () => {
       }
     }
 
-    render(<Blog blog={blog} currentUser={blog.user.username}/>)
+    render(<Blog blog={blog} currentUser={blog.user.username} />)
 
     let element = screen.getByText('likes', { exact: false })
     expect(element).not.toBeVisible()
@@ -54,7 +54,7 @@ describe('<Blog />', () => {
       }
     }
 
-    render(<Blog blog={blog} currentUser={blog.user.username}/>)
+    render(<Blog blog={blog} currentUser={blog.user.username} />)
 
     const viewButton = screen.getByText('view')
     const user = userEvent.setup()
@@ -80,7 +80,9 @@ describe('<Blog />', () => {
 
     const likeBlog = vi.fn()
 
-    render(<Blog blog={blog} currentUser={blog.user.username} likeBlog={likeBlog} />)
+    render(
+      <Blog blog={blog} currentUser={blog.user.username} likeBlog={likeBlog} />
+    )
 
     const likeButton = screen.getByText('like')
     const user = userEvent.setup()

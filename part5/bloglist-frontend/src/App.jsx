@@ -17,7 +17,7 @@ const App = () => {
   const [user, setUser] = useState(null)
 
   useEffect(() => {
-    blogService.getAll().then(blogs => {
+    blogService.getAll().then((blogs) => {
       blogs.sort((a, b) => b.likes - a.likes)
       setBlogs(blogs)
     })
@@ -34,15 +34,13 @@ const App = () => {
 
   const blogFormRef = useRef()
 
-  const handleLogin = async event => {
+  const handleLogin = async (event) => {
     event.preventDefault()
 
     try {
       const user = await loginService.login({ username, password })
 
-      window.localStorage.setItem(
-        'loggedUser', JSON.stringify(user)
-      )
+      window.localStorage.setItem('loggedUser', JSON.stringify(user))
       blogService.setToken(user.token)
       setUser(user)
       setUsername('')
@@ -100,10 +98,8 @@ const App = () => {
   const likeBlog = async (id, likes) => {
     try {
       await blogService.likeBlog(id, likes)
-      const updatedBlogs = blogs.map(blog =>
-        blog.id === id
-          ? { ...blog, likes: blog.likes + 1 }
-          : blog
+      const updatedBlogs = blogs.map((blog) =>
+        blog.id === id ? { ...blog, likes: blog.likes + 1 } : blog
       )
       sortBlog(updatedBlogs)
     } catch (exception) {
@@ -122,7 +118,7 @@ const App = () => {
   const deleteBlog = async (id) => {
     try {
       const deletedBlog = await blogService.deleteBlog(id)
-      setBlogs(blogs.filter(blog => blog.id !== deletedBlog.id))
+      setBlogs(blogs.filter((blog) => blog.id !== deletedBlog.id))
 
       setMessage('Blog deleted')
       setTimeout(() => {
@@ -138,34 +134,40 @@ const App = () => {
 
   return (
     <div>
-      {message && <div className='success'>{message}</div>}
-      {errorMessage && <div className='error'>{errorMessage}</div>}
-      {user ?
+      {message && <div className="success">{message}</div>}
+      {errorMessage && <div className="error">{errorMessage}</div>}
+      {user ? (
         <>
           <h2>Blogs</h2>
 
-          <div>{user.username} is logged in <button onClick={() => handleLogout()}>Logout</button></div>
+          <div>
+            {user.username} is logged in{' '}
+            <button onClick={() => handleLogout()}>Logout</button>
+          </div>
 
-          <Togglable buttonLabel='Create new blog' ref={blogFormRef}>
+          <Togglable buttonLabel="Create new blog" ref={blogFormRef}>
             <CreateBlogForm createBlog={createBlog} />
           </Togglable>
 
-          {blogs.map(blog =>
-            <Blog key={blog.id}
-                  blog={blog}
-                  currentUser={user.username}
-                  likeBlog={likeBlog}
-                  deleteBlog={deleteBlog} />
-          )}
+          {blogs.map((blog) => (
+            <Blog
+              key={blog.id}
+              blog={blog}
+              currentUser={user.username}
+              likeBlog={likeBlog}
+              deleteBlog={deleteBlog}
+            />
+          ))}
         </>
-        :
-        <LoginForm handleLogin={handleLogin}
-                  username={username}
-                  setUsername={setUsername}
-                  password={password}
-                  setPassword={setPassword} />
-      }
-
+      ) : (
+        <LoginForm
+          handleLogin={handleLogin}
+          username={username}
+          setUsername={setUsername}
+          password={password}
+          setPassword={setPassword}
+        />
+      )}
     </div>
   )
 }

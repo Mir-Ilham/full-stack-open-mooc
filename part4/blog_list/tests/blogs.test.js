@@ -1,7 +1,12 @@
 const { test, describe } = require('node:test')
 const assert = require('node:assert')
 
-const { totalLikes, favoriteBlog, mostBlogs, mostLikes } = require('../utils/list_helper')
+const {
+  totalLikes,
+  favoriteBlog,
+  mostBlogs,
+  mostLikes
+} = require('../utils/list_helper')
 const blogs_data = require('./blogs_data')
 
 describe('total likes', () => {
@@ -38,11 +43,17 @@ describe('most blogs', () => {
   })
 
   test('when list has only one blog equals author of that blog and count of 1', () => {
-    assert.deepStrictEqual(mostBlogs(blogs_data.slice(0, 1)), { author: blogs_data[0].author, blogs: 1 })
+    assert.deepStrictEqual(mostBlogs(blogs_data.slice(0, 1)), {
+      author: blogs_data[0].author,
+      blogs: 1
+    })
   })
 
   test('of a bigger list returns the name of the first author with the most blogs', () => {
-    assert.deepStrictEqual(mostBlogs(blogs_data), { author: 'Robert C. Martin', blogs: 3 })
+    assert.deepStrictEqual(mostBlogs(blogs_data), {
+      author: 'Robert C. Martin',
+      blogs: 3
+    })
   })
 })
 
@@ -52,10 +63,16 @@ describe('most likes', () => {
   })
 
   test('when list has only one blog equals author of that blog and count of likes', () => {
-    assert.deepStrictEqual(mostLikes(blogs_data.slice(0, 1)), { author: blogs_data[0].author, likes: blogs_data[0].likes })
+    assert.deepStrictEqual(mostLikes(blogs_data.slice(0, 1)), {
+      author: blogs_data[0].author,
+      likes: blogs_data[0].likes
+    })
   })
 
   test('of a bigger list returns the name of the first author with the most blogs', () => {
-    assert.deepStrictEqual(mostLikes(blogs_data), { author: 'Edsger W. Dijkstra', likes: 17 })
+    assert.deepStrictEqual(mostLikes(blogs_data), {
+      author: 'Edsger W. Dijkstra',
+      likes: 17
+    })
   })
 })

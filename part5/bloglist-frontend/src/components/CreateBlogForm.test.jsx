@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import CreateBlogForm from './CreateBlogForm'
 
-test ('<CreateBlogForm /> calls event handler with right details onSubmit', async () => {
+test('<CreateBlogForm /> calls event handler with right details onSubmit', async () => {
   const createBlog = vi.fn()
   const user = userEvent.setup()
 

@@ -9,12 +9,12 @@ export default [
     languageOptions: {
       sourceType: 'commonjs',
       globals: { ...globals.node },
-      ecmaVersion: 'latest',
+      ecmaVersion: 'latest'
     },
-    plugins: { 
-      '@stylistic/js': stylisticJs,
+    plugins: {
+      '@stylistic/js': stylisticJs
     },
-    rules: { 
+    rules: {
       '@stylistic/js/indent': ['error', 2],
       '@stylistic/js/linebreak-style': ['error', 'unix'],
       '@stylistic/js/quotes': ['error', 'single'],
@@ -24,10 +24,10 @@ export default [
       'object-curly-spacing': ['error', 'always'],
       'arrow-spacing': ['error', { before: true, after: true }],
       'no-console': 'off',
-      "no-unused-vars": "off"
-    }, 
+      'no-unused-vars': 'off'
+    }
   },
-  { 
-    ignores: ['dist/**'], 
-  },
+  {
+    ignores: ['dist/**']
+  }
 ]
