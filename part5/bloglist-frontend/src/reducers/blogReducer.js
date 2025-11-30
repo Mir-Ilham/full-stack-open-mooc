@@ -11,11 +11,23 @@ const blogSlice = createSlice({
     setBlogs(state, action) {
       const initialBlogs = action.payload
       return initialBlogs.sort((a, b) => b.likes - a.likes)
+    },
+    likeBlog(state, action) {
+      const id = action.payload
+      const updatedBlogs = state.map((blog) =>
+        blog.id === id ? { ...blog, likes: blog.likes + 1 } : blog
+      )
+      updatedBlogs.sort((a, b) => b.likes - a.likes)
+      return updatedBlogs
+    },
+    deleteBlog(state, action) {
+      const id = action.payload
+      return state.filter((blog) => blog.id !== id)
     }
   }
 })
 
-const { newBlog, setBlogs } = blogSlice.actions
+const { newBlog, setBlogs, likeBlog, deleteBlog } = blogSlice.actions
 
 export const initializeBlogs = () => {
   return async (dispatch) => {
@@ -31,6 +43,18 @@ export const addBlog = (content) => {
   }
 }
 
-export default blogSlice.reducer
+export const likeBlogHelper = (id, likes) => {
+  return async (dispatch) => {
+    await blogService.likeBlog(id, likes)
+    dispatch(likeBlog(id))
+  }
+}
 
-export { setBlogs }
+export const deleteBlogHelper = (id) => {
+  return async (dispatch) => {
+    await blogService.deleteBlog(id)
+    dispatch(deleteBlog(id))
+  }
+}
+
+export default blogSlice.reducer

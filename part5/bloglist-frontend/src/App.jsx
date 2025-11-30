@@ -7,7 +7,12 @@ import blogService from './services/blogs'
 import loginService from './services/login'
 import { useSelector, useDispatch } from 'react-redux'
 import { setNotification } from './reducers/notificationReducer'
-import { initializeBlogs, addBlog, setBlogs } from './reducers/blogReducer'
+import {
+  initializeBlogs,
+  addBlog,
+  likeBlogHelper,
+  deleteBlogHelper
+} from './reducers/blogReducer'
 
 const App = () => {
   const dispatch = useDispatch()
@@ -64,7 +69,7 @@ const App = () => {
     dispatch(setNotification('Logout successful', 5))
   }
 
-  const createBlog = async (title, author, url) => {
+  const createBlog = (title, author, url) => {
     if (!author || !title || !url) {
       setNotificationType('error')
       dispatch(setNotification('Complete all blog entries', 5))
@@ -84,28 +89,18 @@ const App = () => {
     }
   }
 
-  const likeBlog = async (id, likes) => {
+  const likeBlog = (id, likes) => {
     try {
-      await blogService.likeBlog(id, likes)
-      const updatedBlogs = blogs.map((blog) =>
-        blog.id === id ? { ...blog, likes: blog.likes + 1 } : blog
-      )
-      sortBlog(updatedBlogs)
+      dispatch(likeBlogHelper(id, likes))
     } catch (exception) {
       setNotificationType('error')
       dispatch(setNotification(`Error: ${exception.message}`, 5))
     }
   }
 
-  const sortBlog = (newBlogs) => {
-    newBlogs.sort((a, b) => b.likes - a.likes)
-    dispatch(setBlogs(newBlogs))
-  }
-
-  const deleteBlog = async (id) => {
+  const deleteBlog = (id) => {
     try {
-      const deletedBlog = await blogService.deleteBlog(id)
-      dispatch(setBlogs(blogs.filter((blog) => blog.id !== deletedBlog.id)))
+      dispatch(deleteBlogHelper(id))
 
       setNotificationType('success')
       dispatch(setNotification('Blog deleted', 5))
