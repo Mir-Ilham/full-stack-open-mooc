@@ -7,12 +7,13 @@ import blogService from './services/blogs'
 import loginService from './services/login'
 import { useSelector, useDispatch } from 'react-redux'
 import { setNotification } from './reducers/notificationReducer'
+import { initializeBlogs, addBlog, setBlogs } from './reducers/blogReducer'
 
 const App = () => {
   const dispatch = useDispatch()
 
-  const [blogs, setBlogs] = useState([])
-  const [ notificationType, setNotificationType ] = useState('success')
+  const blogs = useSelector(({ blogs }) => blogs)
+  const [notificationType, setNotificationType] = useState('success')
   const notification = useSelector(({ notification }) => notification)
 
   // States relating to login
@@ -21,11 +22,8 @@ const App = () => {
   const [user, setUser] = useState(null)
 
   useEffect(() => {
-    blogService.getAll().then((blogs) => {
-      blogs.sort((a, b) => b.likes - a.likes)
-      setBlogs(blogs)
-    })
-  }, [])
+    dispatch(initializeBlogs())
+  }, [dispatch])
 
   useEffect(() => {
     const loggedUserJSON = window.localStorage.getItem('loggedUser')
@@ -76,8 +74,7 @@ const App = () => {
     try {
       blogFormRef.current.toggleVisibility()
 
-      const blog = await blogService.create({ title, author, url })
-      setBlogs(blogs.concat(blog))
+      dispatch(addBlog({ title, author, url }))
 
       setNotificationType('success')
       dispatch(setNotification('New blog added', 5))
@@ -102,13 +99,13 @@ const App = () => {
 
   const sortBlog = (newBlogs) => {
     newBlogs.sort((a, b) => b.likes - a.likes)
-    setBlogs(newBlogs)
+    dispatch(setBlogs(newBlogs))
   }
 
   const deleteBlog = async (id) => {
     try {
       const deletedBlog = await blogService.deleteBlog(id)
-      setBlogs(blogs.filter((blog) => blog.id !== deletedBlog.id))
+      dispatch(setBlogs(blogs.filter((blog) => blog.id !== deletedBlog.id)))
 
       setNotificationType('success')
       dispatch(setNotification('Blog deleted', 5))
