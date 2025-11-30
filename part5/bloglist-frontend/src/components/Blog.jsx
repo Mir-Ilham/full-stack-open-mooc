@@ -21,7 +21,7 @@ const Blog = ({ blog, currentUser, likeBlog, deleteBlog }) => {
   }
 
   return (
-    <div class="blog-style">
+    <div className="blog-style">
       <div style={hideWhenVisible}>
         <p>
           {blog.title} {blog.author}

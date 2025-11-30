@@ -5,11 +5,15 @@ import LoginForm from './components/LoginForm'
 import CreateBlogForm from './components/CreateBlogForm'
 import blogService from './services/blogs'
 import loginService from './services/login'
+import { useSelector, useDispatch } from 'react-redux'
+import { setNotification } from './reducers/notificationReducer'
 
 const App = () => {
+  const dispatch = useDispatch()
+
   const [blogs, setBlogs] = useState([])
-  const [message, setMessage] = useState(null)
-  const [errorMessage, setErrorMessage] = useState(null)
+  const [ notificationType, setNotificationType ] = useState('success')
+  const notification = useSelector(({ notification }) => notification)
 
   // States relating to login
   const [username, setUsername] = useState('')
@@ -46,15 +50,11 @@ const App = () => {
       setUsername('')
       setPassword('')
 
-      setMessage('Login successful')
-      setTimeout(() => {
-        setMessage(null)
-      }, 5000)
+      setNotificationType('success')
+      dispatch(setNotification('Login successful', 5))
     } catch {
-      setErrorMessage('wrong credentials')
-      setTimeout(() => {
-        setErrorMessage(null)
-      }, 5000)
+      setNotificationType('error')
+      dispatch(setNotification('wrong credentials', 5))
     }
   }
 
@@ -62,18 +62,14 @@ const App = () => {
     window.localStorage.removeItem('loggedUser')
     setUser(null)
 
-    setMessage('Logout successful')
-    setTimeout(() => {
-      setMessage(null)
-    }, 5000)
+    setNotificationType('success')
+    dispatch(setNotification('Logout successful', 5))
   }
 
   const createBlog = async (title, author, url) => {
     if (!author || !title || !url) {
-      setErrorMessage('Complete all blog entries')
-      setTimeout(() => {
-        setErrorMessage(null)
-      }, 5000)
+      setNotificationType('error')
+      dispatch(setNotification('Complete all blog entries', 5))
       return
     }
 
@@ -83,15 +79,11 @@ const App = () => {
       const blog = await blogService.create({ title, author, url })
       setBlogs(blogs.concat(blog))
 
-      setMessage('New blog added')
-      setTimeout(() => {
-        setMessage(null)
-      }, 5000)
+      setNotificationType('success')
+      dispatch(setNotification('New blog added', 5))
     } catch (exception) {
-      setErrorMessage(`Error: ${exception.message}`)
-      setTimeout(() => {
-        setErrorMessage(null)
-      }, 5000)
+      setNotificationType('error')
+      dispatch(setNotification(`Error: ${exception.message}`, 5))
     }
   }
 
@@ -103,10 +95,8 @@ const App = () => {
       )
       sortBlog(updatedBlogs)
     } catch (exception) {
-      setErrorMessage(`Error: ${exception.message}`)
-      setTimeout(() => {
-        setErrorMessage(null)
-      }, 5000)
+      setNotificationType('error')
+      dispatch(setNotification(`Error: ${exception.message}`, 5))
     }
   }
 
@@ -120,22 +110,18 @@ const App = () => {
       const deletedBlog = await blogService.deleteBlog(id)
       setBlogs(blogs.filter((blog) => blog.id !== deletedBlog.id))
 
-      setMessage('Blog deleted')
-      setTimeout(() => {
-        setMessage(null)
-      }, 5000)
+      setNotificationType('success')
+      dispatch(setNotification('Blog deleted', 5))
     } catch (exception) {
-      setErrorMessage(`Error: ${exception.message}`)
-      setTimeout(() => {
-        setErrorMessage(null)
-      }, 5000)
+      setNotificationType('error')
+      dispatch(setNotification(`Error: ${exception.message}`, 5))
     }
   }
 
   return (
     <div>
-      {message && <div className="success">{message}</div>}
-      {errorMessage && <div className="error">{errorMessage}</div>}
+      {notification && <div className={notificationType}>{notification}</div>}
+
       {user ? (
         <>
           <h2>Blogs</h2>
