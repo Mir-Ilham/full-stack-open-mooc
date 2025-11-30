@@ -3,8 +3,6 @@ import Blog from './components/Blog'
 import Togglable from './components/Togglable'
 import LoginForm from './components/LoginForm'
 import CreateBlogForm from './components/CreateBlogForm'
-import blogService from './services/blogs'
-import loginService from './services/login'
 import { useSelector, useDispatch } from 'react-redux'
 import { setNotification } from './reducers/notificationReducer'
 import {
@@ -13,43 +11,35 @@ import {
   likeBlogHelper,
   deleteBlogHelper
 } from './reducers/blogReducer'
+import { loginHelper, logoutHelper, loginCheck } from './reducers/userReducer'
 
 const App = () => {
   const dispatch = useDispatch()
 
   const blogs = useSelector(({ blogs }) => blogs)
+  const user = useSelector(({ user }) => user)
   const [notificationType, setNotificationType] = useState('success')
   const notification = useSelector(({ notification }) => notification)
 
   // States relating to login
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
-  const [user, setUser] = useState(null)
 
   useEffect(() => {
     dispatch(initializeBlogs())
   }, [dispatch])
 
   useEffect(() => {
-    const loggedUserJSON = window.localStorage.getItem('loggedUser')
-    if (loggedUserJSON) {
-      const user = JSON.parse(loggedUserJSON)
-      setUser(user)
-      blogService.setToken(user.token)
-    }
-  }, [])
+    dispatch(loginCheck())
+  }, [dispatch])
 
   const blogFormRef = useRef()
 
-  const handleLogin = async (event) => {
+  const handleLogin = (event) => {
     event.preventDefault()
 
     try {
-      const user = await loginService.login({ username, password })
-
-      window.localStorage.setItem('loggedUser', JSON.stringify(user))
-      blogService.setToken(user.token)
-      setUser(user)
+      dispatch(loginHelper(username, password))
       setUsername('')
       setPassword('')
 
@@ -62,8 +52,7 @@ const App = () => {
   }
 
   const handleLogout = () => {
-    window.localStorage.removeItem('loggedUser')
-    setUser(null)
+    dispatch(logoutHelper())
 
     setNotificationType('success')
     dispatch(setNotification('Logout successful', 5))
