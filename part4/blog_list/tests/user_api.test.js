@@ -25,7 +25,7 @@ describe('When there is initially one user in db', () => {
     const newUser = {
       username: 'Ilham',
       name: 'Mir Ilham',
-      password: 'pforpassword',
+      password: 'pforpassword'
     }
 
     await api
@@ -37,7 +37,7 @@ describe('When there is initially one user in db', () => {
     const usersAtEnd = await usersInDb()
     assert.strictEqual(usersAtEnd.length, usersAtStart.length + 1)
 
-    const usernames = usersAtEnd.map(user => user.username)
+    const usernames = usersAtEnd.map((user) => user.username)
     assert(usernames.includes(newUser.username))
   })
 
@@ -47,7 +47,7 @@ describe('When there is initially one user in db', () => {
     const newUser = {
       username: 'root',
       name: 'Superuser',
-      password: 'pforpassword',
+      password: 'pforpassword'
     }
 
     const result = await api
@@ -67,7 +67,7 @@ describe('When there is initially one user in db', () => {
 
     const newUser = {
       name: 'Mir Ilham',
-      password: 'pforpassword',
+      password: 'pforpassword'
     }
 
     const result = await api
@@ -87,7 +87,7 @@ describe('When there is initially one user in db', () => {
 
     const newUser = {
       username: 'Ilham',
-      name: 'Mir Ilham',
+      name: 'Mir Ilham'
     }
 
     const result = await api
@@ -108,7 +108,7 @@ describe('When there is initially one user in db', () => {
     const newUser = {
       username: 'Il',
       name: 'Mir Ilham',
-      password: 'pforpassword',
+      password: 'pforpassword'
     }
 
     const result = await api
@@ -118,7 +118,9 @@ describe('When there is initially one user in db', () => {
       .expect('Content-Type', /application\/json/)
 
     const usersAtEnd = await usersInDb()
-    assert(result.body.error.includes('username or password length less than 3'))
+    assert(
+      result.body.error.includes('username or password length less than 3')
+    )
 
     assert.strictEqual(usersAtEnd.length, usersAtStart.length)
   })
@@ -129,7 +131,7 @@ describe('When there is initially one user in db', () => {
     const newUser = {
       username: 'Ilham',
       name: 'Mir Ilham',
-      password: 'pw',
+      password: 'pw'
     }
 
     const result = await api
@@ -139,7 +141,9 @@ describe('When there is initially one user in db', () => {
       .expect('Content-Type', /application\/json/)
 
     const usersAtEnd = await usersInDb()
-    assert(result.body.error.includes('username or password length less than 3'))
+    assert(
+      result.body.error.includes('username or password length less than 3')
+    )
 
     assert.strictEqual(usersAtEnd.length, usersAtStart.length)
   })

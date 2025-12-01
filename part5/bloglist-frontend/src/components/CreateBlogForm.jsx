@@ -5,7 +5,7 @@ const CreateBlogForm = ({ createBlog }) => {
   const [author, setAuthor] = useState('')
   const [url, setUrl] = useState('')
 
-  const handleCreateBlog = event => {
+  const handleCreateBlog = (event) => {
     event.preventDefault()
     createBlog(title, author, url)
 

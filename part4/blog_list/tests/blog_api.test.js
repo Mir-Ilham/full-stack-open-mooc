@@ -22,9 +22,7 @@ before(async () => {
     password: 'pforpassword'
   }
 
-  const userResponse = await api
-    .post('/api/users')
-    .send(newUser)
+  const userResponse = await api.post('/api/users').send(newUser)
 
   testUser = userResponse.body
 
@@ -61,11 +59,11 @@ describe('When there is initially some blogs saved', () => {
 
   describe('for create operations', () => {
     test('a valid blog can be added', async () => {
-      const newBlog =   {
+      const newBlog = {
         title: 'React router',
         author: 'Michael Chan',
         url: 'https://reactpatterns.com/',
-        likes: 6,
+        likes: 6
       }
 
       await api
@@ -77,17 +75,17 @@ describe('When there is initially some blogs saved', () => {
 
       const blogs = await blogsInDb()
 
-      const titles = blogs.map(r => r.title)
+      const titles = blogs.map((r) => r.title)
 
       assert.strictEqual(blogs.length, blogsData.length + 1)
       assert(titles.includes(newBlog.title))
     })
 
     test('a blog added without likes count defaults to zero', async () => {
-      const newBlog =   {
+      const newBlog = {
         title: 'Redux learning',
         author: 'Michael Chan',
-        url: 'https://reactpatterns.com/',
+        url: 'https://reactpatterns.com/'
       }
 
       await api
@@ -99,19 +97,19 @@ describe('When there is initially some blogs saved', () => {
 
       const blogs = await blogsInDb()
 
-      const savedBlog = blogs.find(blog => blog.title === newBlog.title)
+      const savedBlog = blogs.find((blog) => blog.title === newBlog.title)
 
       assert.strictEqual(blogs.length, blogsData.length + 1)
       assert.strictEqual(savedBlog.likes, 0)
     })
 
     test('attempting to add a blog without title or url is a bad request', async () => {
-      const newBlogNoTitle =   {
+      const newBlogNoTitle = {
         author: 'Michael Chan',
         url: 'https://reactpatterns.com/'
       }
 
-      const newBlogNoURL =   {
+      const newBlogNoURL = {
         title: 'Redux learning',
         author: 'Michael Chan'
       }
@@ -133,17 +131,14 @@ describe('When there is initially some blogs saved', () => {
     })
 
     test('unauthorized blog creation fails', async () => {
-      const newBlog =   {
+      const newBlog = {
         title: 'React router',
         author: 'Michael Chan',
         url: 'https://reactpatterns.com/',
-        likes: 6,
+        likes: 6
       }
 
-      await api
-        .post('/api/blogs')
-        .send(newBlog)
-        .expect(401)
+      await api.post('/api/blogs').send(newBlog).expect(401)
 
       const blogs = await blogsInDb()
       assert.strictEqual(blogs.length, blogsData.length)
@@ -152,11 +147,11 @@ describe('When there is initially some blogs saved', () => {
 
   describe('for update operations', () => {
     test('updating a specific blog works', async () => {
-      const newBlog =   {
+      const newBlog = {
         title: 'React router',
         author: 'Michael Chan',
         url: 'https://reactpatterns.com/',
-        likes: 6,
+        likes: 6
       }
 
       const response = await api
@@ -175,7 +170,7 @@ describe('When there is initially some blogs saved', () => {
         .expect(200)
 
       const blogs = await blogsInDb()
-      const match = blogs.find(blog => blog.id === blogToUpdate.id)
+      const match = blogs.find((blog) => blog.id === blogToUpdate.id)
 
       assert.strictEqual(match.likes, 420)
     })
@@ -206,11 +201,11 @@ describe('When there is initially some blogs saved', () => {
 
   describe('for delete operations', () => {
     test('deleting a specific blog works', async () => {
-      const newBlog =   {
+      const newBlog = {
         title: 'React router',
         author: 'Michael Chan',
         url: 'https://reactpatterns.com/',
-        likes: 6,
+        likes: 6
       }
 
       const response = await api
@@ -226,7 +221,7 @@ describe('When there is initially some blogs saved', () => {
         .expect(200)
 
       const blogs = await blogsInDb()
-      const match = blogs.find(blog => blog.id === blogToDelete.id)
+      const match = blogs.find((blog) => blog.id === blogToDelete.id)
 
       assert.strictEqual(match, undefined)
       assert.strictEqual(blogs.length, blogsData.length)

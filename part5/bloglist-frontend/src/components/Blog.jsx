@@ -21,7 +21,7 @@ const Blog = ({ blog, currentUser, likeBlog, deleteBlog }) => {
   }
 
   return (
-    <div class='blog-style'>
+    <div class="blog-style">
       <div style={hideWhenVisible}>
         <p>
           {blog.title} {blog.author}
@@ -43,7 +43,9 @@ const Blog = ({ blog, currentUser, likeBlog, deleteBlog }) => {
 
         {blog.user && <p>{blog.user.username}</p>}
 
-        {blog.user && currentUser === blog.user.username && <button onClick={handleDeleteBlog}>remove</button>}
+        {blog.user && currentUser === blog.user.username && (
+          <button onClick={handleDeleteBlog}>remove</button>
+        )}
       </div>
     </div>
   )
