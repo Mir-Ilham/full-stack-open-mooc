@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useContext } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import Blog from './components/Blog'
 import Togglable from './components/Togglable'
 import LoginForm from './components/LoginForm'
@@ -6,9 +7,10 @@ import CreateBlogForm from './components/CreateBlogForm'
 import blogService from './services/blogs'
 import loginService from './services/login'
 import NotificationContext from './NotificationContext'
+import { getBlogs, createBlog as createBlogHelper } from './services/blogs'
 
 const App = () => {
-  const [blogs, setBlogs] = useState([])
+  const queryClient = useQueryClient()
 
   const { notification, notificationDispatch } = useContext(NotificationContext)
   const [notificationType, setNotificationType] = useState('success')
@@ -18,12 +20,7 @@ const App = () => {
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
 
-  useEffect(() => {
-    blogService.getAll().then((blogs) => {
-      blogs.sort((a, b) => b.likes - a.likes)
-      setBlogs(blogs)
-    })
-  }, [])
+  const blogFormRef = useRef()
 
   useEffect(() => {
     const loggedUserJSON = window.localStorage.getItem('loggedUser')
@@ -34,7 +31,23 @@ const App = () => {
     }
   }, [])
 
-  const blogFormRef = useRef()
+  const result = useQuery({
+    queryKey: ['blogs'],
+    queryFn: getBlogs
+  })
+
+  const newBlogMutation = useMutation({
+    mutationFn: createBlogHelper,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['blogs'] })
+    }
+  })
+
+  if (result.isLoading) {
+    return <div>loading data...</div>
+  }
+
+  const blogs = result.data
 
   const handleLogin = async (event) => {
     event.preventDefault()
@@ -89,8 +102,7 @@ const App = () => {
     try {
       blogFormRef.current.toggleVisibility()
 
-      const blog = await blogService.create({ title, author, url })
-      setBlogs(blogs.concat(blog))
+      newBlogMutation.mutate({ title, author, url })
 
       setNotificationType('success')
       notificationDispatch({ type: 'SET', payload: 'New blog added' })

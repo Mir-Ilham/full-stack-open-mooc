@@ -7,18 +7,28 @@ const setToken = (newToken) => {
   token = `Bearer ${newToken}`
 }
 
-const getAll = () => {
-  const request = axios.get(baseUrl)
-  return request.then((response) => response.data)
+export const getBlogs = async () => {
+  const response = await fetch(baseUrl)
+  if (!response.ok) {
+    throw new Error('Failed to fetch notes')
+  }
+  return await response.json()
 }
 
-const create = async (newObject) => {
-  const config = {
-    headers: { Authorization: token }
+export const createBlog = async (newBlog) => {
+  const options = {
+    method: 'POST',
+    headers: { Authorization: token, 'Content-Type': 'application/json' },
+    body: JSON.stringify(newBlog)
   }
 
-  const response = await axios.post(baseUrl, newObject, config)
-  return response.data
+  const response = await fetch(baseUrl, options)
+
+  if (!response.ok) {
+    throw new Error('Failed to create note')
+  }
+
+  return await response.json
 }
 
 const deleteBlog = async (id) => {
@@ -39,4 +49,4 @@ const likeBlog = async (id, likes) => {
   return response.data
 }
 
-export default { getAll, create, deleteBlog, setToken, likeBlog }
+export default { deleteBlog, setToken, likeBlog }
