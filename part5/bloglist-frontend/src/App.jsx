@@ -1,15 +1,17 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useContext } from 'react'
 import Blog from './components/Blog'
 import Togglable from './components/Togglable'
 import LoginForm from './components/LoginForm'
 import CreateBlogForm from './components/CreateBlogForm'
 import blogService from './services/blogs'
 import loginService from './services/login'
+import NotificationContext from './NotificationContext'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
-  const [message, setMessage] = useState(null)
-  const [errorMessage, setErrorMessage] = useState(null)
+
+  const { notification, notificationDispatch } = useContext(NotificationContext)
+  const [notificationType, setNotificationType] = useState('success')
 
   // States relating to login
   const [username, setUsername] = useState('')
@@ -48,14 +50,16 @@ const App = () => {
       setUsername('')
       setPassword('')
 
-      setMessage('Login successful')
+      setNotificationType('success')
+      notificationDispatch({ type: 'SET', payload: 'Login successful' })
       setTimeout(() => {
-        setMessage(null)
+        notificationDispatch({ type: 'RESET' })
       }, 5000)
     } catch {
-      setErrorMessage('wrong credentials')
+      setNotificationType('error')
+      notificationDispatch({ type: 'SET', payload: 'wrong credentials' })
       setTimeout(() => {
-        setErrorMessage(null)
+        notificationDispatch({ type: 'RESET' })
       }, 5000)
     }
   }
@@ -64,17 +68,20 @@ const App = () => {
     window.localStorage.removeItem('loggedUser')
     setUser(null)
 
-    setMessage('Logout successful')
+    setNotificationType('success')
+    notificationDispatch({ type: 'SET', payload: 'Logout successful' })
     setTimeout(() => {
-      setMessage(null)
+      notificationDispatch({ type: 'RESET' })
     }, 5000)
   }
 
   const createBlog = async (title, author, url) => {
     if (!author || !title || !url) {
-      setErrorMessage('Complete all blog entries')
+
+      setNotificationType('error')
+      notificationDispatch({ type: 'SET', payload: 'Complete all blog entries' })
       setTimeout(() => {
-        setErrorMessage(null)
+        notificationDispatch({ type: 'RESET' })
       }, 5000)
       return
     }
@@ -85,14 +92,16 @@ const App = () => {
       const blog = await blogService.create({ title, author, url })
       setBlogs(blogs.concat(blog))
 
-      setMessage('New blog added')
+      setNotificationType('success')
+      notificationDispatch({ type: 'SET', payload: 'New blog added' })
       setTimeout(() => {
-        setMessage(null)
+        notificationDispatch({ type: 'RESET' })
       }, 5000)
     } catch (exception) {
-      setErrorMessage(`Error: ${exception.message}`)
+      setNotificationType('error')
+      notificationDispatch({ type: 'SET', payload: `Error: ${exception.message}` })
       setTimeout(() => {
-        setErrorMessage(null)
+        notificationDispatch({ type: 'RESET' })
       }, 5000)
     }
   }
@@ -107,9 +116,10 @@ const App = () => {
       )
       sortBlog(updatedBlogs)
     } catch (exception) {
-      setErrorMessage(`Error: ${exception.message}`)
+      setNotificationType('error')
+      notificationDispatch({ type: 'SET', payload: `Error: ${exception.message}` })
       setTimeout(() => {
-        setErrorMessage(null)
+        notificationDispatch({ type: 'RESET' })
       }, 5000)
     }
   }
@@ -124,22 +134,23 @@ const App = () => {
       const deletedBlog = await blogService.deleteBlog(id)
       setBlogs(blogs.filter(blog => blog.id !== deletedBlog.id))
 
-      setMessage('Blog deleted')
+      setNotificationType('success')
+      notificationDispatch({ type: 'SET', payload: 'Blog deleted' })
       setTimeout(() => {
-        setMessage(null)
+        notificationDispatch({ type: 'RESET' })
       }, 5000)
     } catch (exception) {
-      setErrorMessage(`Error: ${exception.message}`)
+      setNotificationType('error')
+      notificationDispatch({ type: 'SET', payload: `Error: ${exception.message}` })
       setTimeout(() => {
-        setErrorMessage(null)
+        notificationDispatch({ type: 'RESET' })
       }, 5000)
     }
   }
 
   return (
     <div>
-      {message && <div className='success'>{message}</div>}
-      {errorMessage && <div className='error'>{errorMessage}</div>}
+      {notification && <div className={notificationType}>{notification}</div>}
       {user ?
         <>
           <h2>Blogs</h2>
