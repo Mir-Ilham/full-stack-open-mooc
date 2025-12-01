@@ -4,10 +4,15 @@ import Blog from './components/Blog'
 import Togglable from './components/Togglable'
 import LoginForm from './components/LoginForm'
 import CreateBlogForm from './components/CreateBlogForm'
-import blogService from './services/blogs'
 import loginService from './services/login'
 import NotificationContext from './NotificationContext'
-import { getBlogs, createBlog as createBlogHelper } from './services/blogs'
+import {
+  getBlogs,
+  createBlog as createBlogHelper,
+  likeBlog as likeBlogHelper,
+  deleteBlog as deleteBlogHelper,
+  setToken
+} from './services/blogs'
 
 const App = () => {
   const queryClient = useQueryClient()
@@ -27,7 +32,7 @@ const App = () => {
     if (loggedUserJSON) {
       const user = JSON.parse(loggedUserJSON)
       setUser(user)
-      blogService.setToken(user.token)
+      setToken(user.token)
     }
   }, [])
 
@@ -43,11 +48,25 @@ const App = () => {
     }
   })
 
+  const likeBlogMutation = useMutation({
+    mutationFn: likeBlogHelper,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['blogs'] })
+    }
+  })
+
+  const deleteBlogMutation = useMutation({
+    mutationFn: deleteBlogHelper,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['blogs'] })
+    }
+  })
+
   if (result.isLoading) {
     return <div>loading data...</div>
   }
 
-  const blogs = result.data
+  const blogs = result.data.sort((a, b) => b.likes - a.likes)
 
   const handleLogin = async (event) => {
     event.preventDefault()
@@ -56,7 +75,7 @@ const App = () => {
       const user = await loginService.login({ username, password })
 
       window.localStorage.setItem('loggedUser', JSON.stringify(user))
-      blogService.setToken(user.token)
+      setToken(user.token)
       setUser(user)
       setUsername('')
       setPassword('')
@@ -123,11 +142,7 @@ const App = () => {
 
   const likeBlog = async (id, likes) => {
     try {
-      await blogService.likeBlog(id, likes)
-      const updatedBlogs = blogs.map((blog) =>
-        blog.id === id ? { ...blog, likes: blog.likes + 1 } : blog
-      )
-      sortBlog(updatedBlogs)
+      likeBlogMutation.mutate({ id, likes })
     } catch (exception) {
       setNotificationType('error')
       notificationDispatch({
@@ -140,15 +155,9 @@ const App = () => {
     }
   }
 
-  const sortBlog = (newBlogs) => {
-    newBlogs.sort((a, b) => b.likes - a.likes)
-    setBlogs(newBlogs)
-  }
-
   const deleteBlog = async (id) => {
     try {
-      const deletedBlog = await blogService.deleteBlog(id)
-      setBlogs(blogs.filter((blog) => blog.id !== deletedBlog.id))
+      deleteBlogMutation.mutate(id)
 
       setNotificationType('success')
       notificationDispatch({ type: 'SET', payload: 'Blog deleted' })

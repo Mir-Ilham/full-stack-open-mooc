@@ -1,9 +1,8 @@
-import axios from 'axios'
 const baseUrl = '/api/blogs'
 
 let token = null
 
-const setToken = (newToken) => {
+export const setToken = (newToken) => {
   token = `Bearer ${newToken}`
 }
 
@@ -28,25 +27,36 @@ export const createBlog = async (newBlog) => {
     throw new Error('Failed to create note')
   }
 
-  return await response.json
+  return await response.json()
 }
 
-const deleteBlog = async (id) => {
-  const config = {
+export const deleteBlog = async (id) => {
+  const options = {
+    method: 'DELETE',
     headers: { Authorization: token }
   }
 
-  const response = await axios.delete(`${baseUrl}/${id}`, config)
-  return response.data
-}
+  const response = await fetch(`${baseUrl}/${id}`, options)
 
-const likeBlog = async (id, likes) => {
-  const config = {
-    headers: { Authorization: token }
+  if (!response.ok) {
+    throw new Error('Failed to delete note')
   }
 
-  const response = await axios.put(`${baseUrl}/${id}`, { likes }, config)
-  return response.data
+  return await response.json()
 }
 
-export default { deleteBlog, setToken, likeBlog }
+export const likeBlog = async ({ id, likes }) => {
+  const options = {
+    method: 'PUT',
+    headers: { Authorization: token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ likes })
+  }
+
+  const response = await fetch(`${baseUrl}/${id}`, options)
+
+  if (!response.ok) {
+    throw new Error('Failed to update note')
+  }
+
+  return await response.json()
+}
