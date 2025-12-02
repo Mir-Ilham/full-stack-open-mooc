@@ -6,6 +6,7 @@ import LoginForm from './components/LoginForm'
 import CreateBlogForm from './components/CreateBlogForm'
 import loginService from './services/login'
 import NotificationContext from './NotificationContext'
+import UserContext from './UserContext'
 import {
   getBlogs,
   createBlog as createBlogHelper,
@@ -23,7 +24,8 @@ const App = () => {
   // States relating to login
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
-  const [user, setUser] = useState(null)
+
+  const { user, userDispatch } = useContext(UserContext)
 
   const blogFormRef = useRef()
 
@@ -31,10 +33,10 @@ const App = () => {
     const loggedUserJSON = window.localStorage.getItem('loggedUser')
     if (loggedUserJSON) {
       const user = JSON.parse(loggedUserJSON)
-      setUser(user)
+      userDispatch({ type: 'SET', payload: user })
       setToken(user.token)
     }
-  }, [])
+  }, [userDispatch])
 
   const result = useQuery({
     queryKey: ['blogs'],
@@ -76,7 +78,7 @@ const App = () => {
 
       window.localStorage.setItem('loggedUser', JSON.stringify(user))
       setToken(user.token)
-      setUser(user)
+      userDispatch({ type: 'SET', payload: user })
       setUsername('')
       setPassword('')
 
@@ -96,7 +98,7 @@ const App = () => {
 
   const handleLogout = () => {
     window.localStorage.removeItem('loggedUser')
-    setUser(null)
+    userDispatch({ type: 'RESET' })
 
     setNotificationType('success')
     notificationDispatch({ type: 'SET', payload: 'Logout successful' })
