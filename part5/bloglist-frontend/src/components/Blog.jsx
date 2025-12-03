@@ -1,6 +1,11 @@
 import { useState } from 'react'
+import { useSelector, useDispatch } from 'react-redux'
+import { likeBlogHelper, deleteBlogHelper } from '../reducers/blogReducer'
+import { setNotification } from '../reducers/notificationReducer'
 
-const Blog = ({ blog, currentUser, likeBlog, deleteBlog }) => {
+const Blog = ({ blog }) => {
+  const dispatch = useDispatch()
+
   const [visible, setVisible] = useState(false)
 
   const hideWhenVisible = { display: visible ? 'none' : '' }
@@ -8,6 +13,26 @@ const Blog = ({ blog, currentUser, likeBlog, deleteBlog }) => {
 
   const toggleVisibility = () => {
     setVisible(!visible)
+  }
+
+  const currentUser = useSelector(({ user }) => user)
+
+  const likeBlog = (id, likes) => {
+    try {
+      dispatch(likeBlogHelper(id, likes))
+    } catch (exception) {
+      dispatch(setNotification(`Error: ${exception.message}`, 'error', 5))
+    }
+  }
+
+  const deleteBlog = (id) => {
+    try {
+      dispatch(deleteBlogHelper(id))
+
+      dispatch(setNotification('Blog deleted', 'success', 5))
+    } catch (exception) {
+      dispatch(setNotification(`Error: ${exception.message}`, 'error', 5))
+    }
   }
 
   const handleLikeBlog = async () => {
@@ -43,7 +68,7 @@ const Blog = ({ blog, currentUser, likeBlog, deleteBlog }) => {
 
         {blog.user && <p>{blog.user.username}</p>}
 
-        {blog.user && currentUser === blog.user.username && (
+        {blog.user && currentUser.username === blog.user.username && (
           <button onClick={handleDeleteBlog}>remove</button>
         )}
       </div>
