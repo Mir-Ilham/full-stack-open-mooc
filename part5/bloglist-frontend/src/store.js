@@ -4,12 +4,14 @@ import notificationReducer from './reducers/notificationReducer'
 import blogReducer from './reducers/blogReducer'
 import userReducer from './reducers/userReducer'
 import allUsersReducer from './reducers/allUsersReducer'
+import notificationTypeReducer from './reducers/notificationTypeReducer'
 
 const store = configureStore({
   reducer: {
     blogs: blogReducer,
     user: userReducer,
     notification: notificationReducer,
+    notificationType: notificationTypeReducer,
     users: allUsersReducer
   }
 })

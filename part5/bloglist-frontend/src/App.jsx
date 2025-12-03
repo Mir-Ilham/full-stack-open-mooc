@@ -9,7 +9,6 @@ import Blogs from './components/Blogs'
 import { useSelector, useDispatch } from 'react-redux'
 import { setNotification } from './reducers/notificationReducer'
 import {
-  initializeBlogs,
   addBlog,
   likeBlogHelper,
   deleteBlogHelper
@@ -21,18 +20,15 @@ import { Routes, Route, Link } from 'react-router-dom'
 const App = () => {
   const dispatch = useDispatch()
 
-  const blogs = useSelector(({ blogs }) => blogs)
   const user = useSelector(({ user }) => user)
-  const [notificationType, setNotificationType] = useState('success')
   const notification = useSelector(({ notification }) => notification)
+  const notificationType = useSelector(
+    ({ notificationType }) => notificationType
+  )
 
   // States relating to login
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
-
-  useEffect(() => {
-    dispatch(initializeBlogs())
-  }, [dispatch])
 
   useEffect(() => {
     dispatch(loginCheck())
@@ -48,25 +44,21 @@ const App = () => {
       setUsername('')
       setPassword('')
 
-      setNotificationType('success')
-      dispatch(setNotification('Login successful', 5))
+      dispatch(setNotification('Login successful', 'success', 5))
     } catch {
-      setNotificationType('error')
-      dispatch(setNotification('wrong credentials', 5))
+      dispatch(setNotification('wrong credentials', 'error', 5))
     }
   }
 
   const handleLogout = () => {
     dispatch(logoutHelper())
 
-    setNotificationType('success')
-    dispatch(setNotification('Logout successful', 5))
+    dispatch(setNotification('Logout successful', 'success', 5))
   }
 
   const createBlog = (title, author, url) => {
     if (!author || !title || !url) {
-      setNotificationType('error')
-      dispatch(setNotification('Complete all blog entries', 5))
+      dispatch(setNotification('Complete all blog entries', 'error', 5))
       return
     }
 
@@ -75,11 +67,9 @@ const App = () => {
 
       dispatch(addBlog({ title, author, url }))
 
-      setNotificationType('success')
-      dispatch(setNotification('New blog added', 5))
+      dispatch(setNotification('New blog added', 'success', 5))
     } catch (exception) {
-      setNotificationType('error')
-      dispatch(setNotification(`Error: ${exception.message}`, 5))
+      dispatch(setNotification(`Error: ${exception.message}`, 'error', 5))
     }
   }
 
@@ -87,8 +77,7 @@ const App = () => {
     try {
       dispatch(likeBlogHelper(id, likes))
     } catch (exception) {
-      setNotificationType('error')
-      dispatch(setNotification(`Error: ${exception.message}`, 5))
+      dispatch(setNotification(`Error: ${exception.message}`, 'error', 5))
     }
   }
 
@@ -96,11 +85,9 @@ const App = () => {
     try {
       dispatch(deleteBlogHelper(id))
 
-      setNotificationType('success')
-      dispatch(setNotification('Blog deleted', 5))
+      dispatch(setNotification('Blog deleted', 'success', 5))
     } catch (exception) {
-      setNotificationType('error')
-      dispatch(setNotification(`Error: ${exception.message}`, 5))
+      dispatch(setNotification(`Error: ${exception.message}`, 'error', 5))
     }
   }
 
@@ -126,12 +113,7 @@ const App = () => {
             <CreateBlogForm createBlog={createBlog} />
           </Togglable>
 
-          <Blogs
-            blogs={blogs}
-            likeBlog={likeBlog}
-            deleteBlog={deleteBlog}
-            user={user}
-          />
+          <Blogs likeBlog={likeBlog} deleteBlog={deleteBlog} user={user} />
 
           <Routes>
             <Route path="/" element={<Users />} />

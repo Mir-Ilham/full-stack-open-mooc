@@ -1,6 +1,17 @@
+import { useEffect } from 'react'
+import { useSelector, useDispatch } from 'react-redux'
+import { initializeBlogs } from '../reducers/blogReducer'
 import Blog from './Blog'
 
-const Blogs = ({ blogs, user, likeBlog, deleteBlog }) => {
+const Blogs = ({ user, likeBlog, deleteBlog }) => {
+  const dispatch = useDispatch()
+
+  useEffect(() => {
+    dispatch(initializeBlogs())
+  }, [dispatch])
+
+  const blogs = useSelector(({ blogs }) => blogs)
+
   return (
     <div>
       <h2>Blogs</h2>

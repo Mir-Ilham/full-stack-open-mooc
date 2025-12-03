@@ -1,4 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit'
+import { setNotificationType } from './notificationTypeReducer'
 
 const notificationSlice = createSlice({
   name: 'notification',
@@ -15,9 +16,10 @@ const notificationSlice = createSlice({
 
 const { addNotification, resetNotification } = notificationSlice.actions
 
-export const setNotification = (notification, timeout) => {
+export const setNotification = (notification, type, timeout) => {
   return (dispatch) => {
     dispatch(addNotification(notification))
+    dispatch(setNotificationType(type))
     setTimeout(() => {
       dispatch(resetNotification())
     }, timeout * 1000)
