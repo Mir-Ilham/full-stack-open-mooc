@@ -1,8 +1,11 @@
 import { useState, useEffect, useRef } from 'react'
-import Blog from './components/Blog'
+
 import Togglable from './components/Togglable'
 import LoginForm from './components/LoginForm'
 import CreateBlogForm from './components/CreateBlogForm'
+import Users from './components/Users'
+import Blogs from './components/Blogs'
+
 import { useSelector, useDispatch } from 'react-redux'
 import { setNotification } from './reducers/notificationReducer'
 import {
@@ -12,6 +15,8 @@ import {
   deleteBlogHelper
 } from './reducers/blogReducer'
 import { loginHelper, logoutHelper, loginCheck } from './reducers/userReducer'
+
+import { Routes, Route, Link } from 'react-router-dom'
 
 const App = () => {
   const dispatch = useDispatch()
@@ -101,12 +106,17 @@ const App = () => {
 
   return (
     <div>
+      <h1>Blogs App</h1>
+
       {notification && <div className={notificationType}>{notification}</div>}
 
-      {user ? (
-        <>
-          <h2>Blogs</h2>
+      <div>
+        <Link to="/">Home</Link>
+        <Link to="/users">Users</Link>
+      </div>
 
+      {user ? (
+        <div>
           <div>
             {user.username} is logged in{' '}
             <button onClick={() => handleLogout()}>Logout</button>
@@ -116,16 +126,18 @@ const App = () => {
             <CreateBlogForm createBlog={createBlog} />
           </Togglable>
 
-          {blogs.map((blog) => (
-            <Blog
-              key={blog.id}
-              blog={blog}
-              currentUser={user.username}
-              likeBlog={likeBlog}
-              deleteBlog={deleteBlog}
-            />
-          ))}
-        </>
+          <Blogs
+            blogs={blogs}
+            likeBlog={likeBlog}
+            deleteBlog={deleteBlog}
+            user={user}
+          />
+
+          <Routes>
+            <Route path="/" element={<Users />} />
+            <Route path="/users" element={<Users />} />
+          </Routes>
+        </div>
       ) : (
         <LoginForm
           handleLogin={handleLogin}
