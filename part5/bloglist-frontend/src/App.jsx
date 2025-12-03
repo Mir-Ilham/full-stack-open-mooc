@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 
 import Togglable from './components/Togglable'
 import LoginForm from './components/LoginForm'
@@ -9,7 +9,7 @@ import Blogs from './components/Blogs'
 import { useSelector, useDispatch } from 'react-redux'
 import { setNotification } from './reducers/notificationReducer'
 import { addBlog } from './reducers/blogReducer'
-import { loginHelper, logoutHelper, loginCheck } from './reducers/userReducer'
+import { logoutHelper, loginCheck } from './reducers/userReducer'
 
 import { Routes, Route, Link } from 'react-router-dom'
 
@@ -22,29 +22,11 @@ const App = () => {
     ({ notificationType }) => notificationType
   )
 
-  // States relating to login
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
-
   useEffect(() => {
     dispatch(loginCheck())
   }, [dispatch])
 
   const blogFormRef = useRef()
-
-  const handleLogin = (event) => {
-    event.preventDefault()
-
-    try {
-      dispatch(loginHelper(username, password))
-      setUsername('')
-      setPassword('')
-
-      dispatch(setNotification('Login successful', 'success', 5))
-    } catch {
-      dispatch(setNotification('wrong credentials', 'error', 5))
-    }
-  }
 
   const handleLogout = () => {
     dispatch(logoutHelper())
@@ -99,13 +81,7 @@ const App = () => {
           </Routes>
         </div>
       ) : (
-        <LoginForm
-          handleLogin={handleLogin}
-          username={username}
-          setUsername={setUsername}
-          password={password}
-          setPassword={setPassword}
-        />
+        <LoginForm />
       )}
     </div>
   )
