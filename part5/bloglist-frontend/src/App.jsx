@@ -5,13 +5,15 @@ import LoginForm from './components/LoginForm'
 import CreateBlogForm from './components/CreateBlogForm'
 import Users from './components/Users'
 import Blogs from './components/Blogs'
+import User from './components/User'
 
 import { useSelector, useDispatch } from 'react-redux'
 import { setNotification } from './reducers/notificationReducer'
 import { addBlog } from './reducers/blogReducer'
 import { logoutHelper, loginCheck } from './reducers/userReducer'
+import { initializeUsers } from './reducers/allUsersReducer'
 
-import { Routes, Route, Link } from 'react-router-dom'
+import { Routes, Route, Link, useMatch } from 'react-router-dom'
 
 const App = () => {
   const dispatch = useDispatch()
@@ -21,6 +23,16 @@ const App = () => {
   const notificationType = useSelector(
     ({ notificationType }) => notificationType
   )
+
+  const users = useSelector(({ users }) => users)
+  const match = useMatch('/users/:id')
+  const userForView = match
+    ? users.find((user) => user.id.toString() === match.params.id)
+    : null
+
+  useEffect(() => {
+    dispatch(initializeUsers())
+  }, [dispatch])
 
   useEffect(() => {
     dispatch(loginCheck())
@@ -60,6 +72,7 @@ const App = () => {
       <div>
         <Link to="/">Home</Link>
         <Link to="/users">Users</Link>
+        <Link to="/blogs">Blogs</Link>
       </div>
 
       {user ? (
@@ -73,11 +86,11 @@ const App = () => {
             <CreateBlogForm createBlog={createBlog} />
           </Togglable>
 
-          <Blogs />
-
           <Routes>
+            <Route path="/users/:id" element={<User user={userForView} />} />
+            <Route path="/users" element={<Users users={users} />} />
+            <Route path="/blogs" element={<Blogs />} />
             <Route path="/" element={<Users />} />
-            <Route path="/users" element={<Users />} />
           </Routes>
         </div>
       ) : (

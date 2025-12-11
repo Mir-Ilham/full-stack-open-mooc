@@ -1,16 +1,6 @@
-import { useEffect } from 'react'
-import { useSelector, useDispatch } from 'react-redux'
-import { initializeUsers } from '../reducers/allUsersReducer'
+import { Link } from 'react-router-dom'
 
-const Users = () => {
-  const dispatch = useDispatch()
-
-  const users = useSelector(({ users }) => users)
-
-  useEffect(() => {
-    dispatch(initializeUsers())
-  }, [dispatch])
-
+const Users = ({ users }) => {
   return (
     <div>
       <h2>Users</h2>
@@ -25,7 +15,9 @@ const Users = () => {
         <tbody>
           {users.map((user) => (
             <tr key={user.id}>
-              <td>{user.username}</td>
+              <td>
+                <Link to={`/users/${user.id}`}>{user.username}</Link>
+              </td>
               <td>{user.blogs.length}</td>
             </tr>
           ))}
