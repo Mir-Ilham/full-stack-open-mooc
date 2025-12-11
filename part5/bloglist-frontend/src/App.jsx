@@ -3,6 +3,8 @@ import { useEffect, useRef } from 'react'
 import Togglable from './components/Togglable'
 import LoginForm from './components/LoginForm'
 import CreateBlogForm from './components/CreateBlogForm'
+import Navigation from './components/Navigation'
+import Home from './components/Home'
 import Users from './components/Users'
 import Blogs from './components/Blogs'
 import User from './components/User'
@@ -79,13 +81,9 @@ const App = () => {
     <div>
       <h1>Blogs App</h1>
 
-      {notification && <div className={notificationType}>{notification}</div>}
+      <Navigation />
 
-      <div>
-        <Link to="/">Home</Link>
-        <Link to="/users">Users</Link>
-        <Link to="/blogs">Blogs</Link>
-      </div>
+      {notification && <div className={notificationType}>{notification}</div>}
 
       {user ? (
         <div>
@@ -103,7 +101,7 @@ const App = () => {
             <Route path="/users" element={<Users users={users} />} />
             <Route path="/blogs/:id" element={<Blog blog={blogForView} />} />
             <Route path="/blogs" element={<Blogs blogs={blogs} />} />
-            <Route path="/" element={<Users />} />
+            <Route path="/" element={<Home />} />
           </Routes>
         </div>
       ) : (
