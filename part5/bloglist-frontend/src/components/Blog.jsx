@@ -1,19 +1,9 @@
-import { useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { likeBlogHelper, deleteBlogHelper } from '../reducers/blogReducer'
 import { setNotification } from '../reducers/notificationReducer'
 
 const Blog = ({ blog }) => {
   const dispatch = useDispatch()
-
-  const [visible, setVisible] = useState(false)
-
-  const hideWhenVisible = { display: visible ? 'none' : '' }
-  const showWhenVisible = { display: visible ? '' : 'none' }
-
-  const toggleVisibility = () => {
-    setVisible(!visible)
-  }
 
   const currentUser = useSelector(({ user }) => user)
 
@@ -45,33 +35,24 @@ const Blog = ({ blog }) => {
     }
   }
 
+  if (!blog) return <div>Loading...</div>
+
   return (
-    <div className="blog-style">
-      <div style={hideWhenVisible}>
-        <p>
-          {blog.title} {blog.author}
-          <button onClick={toggleVisibility}>view</button>
-        </p>
-      </div>
-      <div style={showWhenVisible}>
-        <p>
-          {blog.title} - {blog.author}
-          <button onClick={toggleVisibility}>hide</button>
-        </p>
-
-        <p>{blog.url}</p>
-
-        <p>
-          likes {blog.likes}
-          <button onClick={handleLikeBlog}>like</button>
-        </p>
-
-        {blog.user && <p>{blog.user.username}</p>}
-
-        {blog.user && currentUser.username === blog.user.username && (
-          <button onClick={handleDeleteBlog}>remove</button>
-        )}
-      </div>
+    <div>
+      <h2>
+        {blog.title} - {blog.author}
+      </h2>
+      <p>
+        <a href="#">{blog.url}</a>
+      </p>
+      <p>
+        {blog.likes} likes
+        <button onClick={handleLikeBlog}>like</button>
+      </p>
+      {blog.user && <p>added by {blog.user.username}</p>}
+      {blog.user && currentUser.username === blog.user.username && (
+        <button onClick={handleDeleteBlog}>remove</button>
+      )}
     </div>
   )
 }

@@ -1,22 +1,13 @@
-import { useEffect } from 'react'
-import { useSelector, useDispatch } from 'react-redux'
-import { initializeBlogs } from '../reducers/blogReducer'
-import Blog from './Blog'
+import { Link } from 'react-router-dom'
 
-const Blogs = () => {
-  const dispatch = useDispatch()
-
-  useEffect(() => {
-    dispatch(initializeBlogs())
-  }, [dispatch])
-
-  const blogs = useSelector(({ blogs }) => blogs)
-
+const Blogs = ({ blogs }) => {
   return (
     <div>
       <h2>Blogs</h2>
       {blogs.map((blog) => (
-        <Blog key={blog.id} blog={blog} />
+        <div key={blog.id} className="blog-style">
+          <Link to={`/blogs/${blog.id}`}>{blog.title}</Link>
+        </div>
       ))}
     </div>
   )

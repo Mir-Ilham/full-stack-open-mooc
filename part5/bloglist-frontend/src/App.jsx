@@ -6,12 +6,14 @@ import CreateBlogForm from './components/CreateBlogForm'
 import Users from './components/Users'
 import Blogs from './components/Blogs'
 import User from './components/User'
+import Blog from './components/Blog'
 
 import { useSelector, useDispatch } from 'react-redux'
 import { setNotification } from './reducers/notificationReducer'
 import { addBlog } from './reducers/blogReducer'
 import { logoutHelper, loginCheck } from './reducers/userReducer'
 import { initializeUsers } from './reducers/allUsersReducer'
+import { initializeBlogs } from './reducers/blogReducer'
 
 import { Routes, Route, Link, useMatch } from 'react-router-dom'
 
@@ -25,17 +27,27 @@ const App = () => {
   )
 
   const users = useSelector(({ users }) => users)
-  const match = useMatch('/users/:id')
-  const userForView = match
-    ? users.find((user) => user.id.toString() === match.params.id)
+  const matchForUser = useMatch('/users/:id')
+  const userForView = matchForUser
+    ? users.find((user) => user.id.toString() === matchForUser.params.id)
     : null
+
+  const blogs = useSelector(({ blogs }) => blogs)
+  const matchForBlog = useMatch('/blogs/:id')
+  const blogForView = matchForBlog
+    ? blogs.find((blog) => blog.id.toString() === matchForBlog.params.id)
+    : null
+
+  useEffect(() => {
+    dispatch(loginCheck())
+  }, [dispatch])
 
   useEffect(() => {
     dispatch(initializeUsers())
   }, [dispatch])
 
   useEffect(() => {
-    dispatch(loginCheck())
+    dispatch(initializeBlogs())
   }, [dispatch])
 
   const blogFormRef = useRef()
@@ -89,7 +101,8 @@ const App = () => {
           <Routes>
             <Route path="/users/:id" element={<User user={userForView} />} />
             <Route path="/users" element={<Users users={users} />} />
-            <Route path="/blogs" element={<Blogs />} />
+            <Route path="/blogs/:id" element={<Blog blog={blogForView} />} />
+            <Route path="/blogs" element={<Blogs blogs={blogs} />} />
             <Route path="/" element={<Users />} />
           </Routes>
         </div>
