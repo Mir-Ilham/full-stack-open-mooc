@@ -50,6 +50,14 @@ const Blog = ({ blog }) => {
         <button onClick={handleLikeBlog}>like</button>
       </p>
       {blog.user && <p>added by {blog.user.username}</p>}
+
+      <h3>comments</h3>
+      <ul>
+        {blog.comments.map((comment) => (
+          <li key={comment.id}>{comment.content}</li>
+        ))}
+      </ul>
+
       {blog.user && currentUser.username === blog.user.username && (
         <button onClick={handleDeleteBlog}>remove</button>
       )}
