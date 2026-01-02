@@ -1,8 +1,11 @@
 import { useSelector, useDispatch } from 'react-redux'
-import { likeBlogHelper, deleteBlogHelper } from '../reducers/blogReducer'
+import { likeBlogHelper, deleteBlogHelper, commentBlogHelper } from '../reducers/blogReducer'
 import { setNotification } from '../reducers/notificationReducer'
+import { useState } from 'react'
 
 const Blog = ({ blog }) => {
+  const [comment, setComment] = useState('')
+
   const dispatch = useDispatch()
 
   const currentUser = useSelector(({ user }) => user)
@@ -25,6 +28,14 @@ const Blog = ({ blog }) => {
     }
   }
 
+  const commentBlog = (id, comment) => {
+    try {
+      dispatch(commentBlogHelper(id, comment))
+    } catch (exception) {
+      dispatch(setNotification(`Error: ${exception.message}`, 'error', 5))
+    }
+  }
+
   const handleLikeBlog = async () => {
     likeBlog(blog.id, blog.likes + 1)
   }
@@ -33,6 +44,13 @@ const Blog = ({ blog }) => {
     if (window.confirm('Do you want to delete this blog?')) {
       deleteBlog(blog.id)
     }
+  }
+
+  const handleCommentBlog = (event) => {
+    event.preventDefault()
+    commentBlog(blog.id, comment)
+
+    setComment('')
   }
 
   if (!blog) return <div>Loading...</div>
@@ -52,6 +70,16 @@ const Blog = ({ blog }) => {
       {blog.user && <p>added by {blog.user.username}</p>}
 
       <h3>comments</h3>
+
+      <form onSubmit={handleCommentBlog}>
+        <input
+          type="text"
+          value={comment}
+          onChange={({ target }) => setComment(target.value)}
+        />
+        <button type="submit">add comment</button>
+      </form>
+
       <ul>
         {blog.comments.map((comment) => (
           <li key={comment.id}>{comment.content}</li>

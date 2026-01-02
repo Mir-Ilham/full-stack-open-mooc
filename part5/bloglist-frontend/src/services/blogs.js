@@ -39,4 +39,17 @@ const likeBlog = async (id, likes) => {
   return response.data
 }
 
-export default { getAll, create, deleteBlog, setToken, likeBlog }
+const commentBlog = async (id, newObject) => {
+  const config = {
+    headers: { Authorization: token }
+  }
+
+  const response = await axios.post(
+    `${baseUrl}/${id}/comments`,
+    newObject,
+    config
+  )
+  return response.data
+}
+
+export default { getAll, create, deleteBlog, setToken, likeBlog, commentBlog }

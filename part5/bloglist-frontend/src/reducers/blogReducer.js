@@ -23,11 +23,18 @@ const blogSlice = createSlice({
     deleteBlog(state, action) {
       const id = action.payload
       return state.filter((blog) => blog.id !== id)
+    },
+    commentBlog(state, action) {
+      const id = action.payload.id
+      const comment = action.payload.comment
+      const commentedBlog = state.find((blog) => blog.id === id)
+      commentedBlog.comments.push(comment)
     }
   }
 })
 
-const { newBlog, setBlogs, likeBlog, deleteBlog } = blogSlice.actions
+const { newBlog, setBlogs, likeBlog, deleteBlog, commentBlog } =
+  blogSlice.actions
 
 export const initializeBlogs = () => {
   return async (dispatch) => {
@@ -54,6 +61,13 @@ export const deleteBlogHelper = (id) => {
   return async (dispatch) => {
     await blogService.deleteBlog(id)
     dispatch(deleteBlog(id))
+  }
+}
+
+export const commentBlogHelper = (id, comment) => {
+  return async (dispatch) => {
+    const savedComment = await blogService.commentBlog(id, { content: comment })
+    dispatch(commentBlog({ id, comment: savedComment }))
   }
 }
 
