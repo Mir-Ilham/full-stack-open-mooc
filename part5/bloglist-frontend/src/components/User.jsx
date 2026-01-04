@@ -1,16 +1,22 @@
+import { Link } from 'react-router-dom'
+import ListGroup from 'react-bootstrap/ListGroup'
+
 const User = ({ user }) => {
   if (!user) return <div>Loading...</div>
 
   return (
-    <div>
+    <div className="mt-3">
       <h2>{user.name}</h2>
 
-      <h3>Added blogs</h3>
-      <ul>
+      <h5>Added blogs</h5>
+
+      <ListGroup>
         {user.blogs.map((blog) => (
-          <li key={blog.id}>{blog.title}</li>
+          <ListGroup.Item key={blog.id}>
+            <Link to={`/blogs/${blog.id}`}>{blog.title}</Link>
+          </ListGroup.Item>
         ))}
-      </ul>
+      </ListGroup>
     </div>
   )
 }

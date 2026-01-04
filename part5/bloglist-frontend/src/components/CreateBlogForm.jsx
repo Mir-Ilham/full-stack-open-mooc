@@ -1,5 +1,9 @@
 import { useState } from 'react'
 
+import Button from 'react-bootstrap/Button'
+import Form from 'react-bootstrap/Form'
+import Card from 'react-bootstrap/Card'
+
 const CreateBlogForm = ({ createBlog }) => {
   const [title, setTitle] = useState('')
   const [author, setAuthor] = useState('')
@@ -15,42 +19,44 @@ const CreateBlogForm = ({ createBlog }) => {
   }
 
   return (
-    <>
-      <h2>Create New</h2>
-      <form onSubmit={handleCreateBlog}>
-        <div>
-          <label>
-            title:
-            <input
+    <Card className="shadow" style={{ maxWidth: 500 }}>
+      <Card.Body>
+        <Card.Title>Create New</Card.Title>
+
+        <Form onSubmit={handleCreateBlog}>
+          <Form.Group className="mb-3">
+            <Form.Label>Title</Form.Label>
+            <Form.Control
               type="text"
               value={title}
               onChange={({ target }) => setTitle(target.value)}
             />
-          </label>
-        </div>
-        <div>
-          <label>
-            author:
-            <input
+          </Form.Group>
+
+          <Form.Group className="mb-3">
+            <Form.Label>Author</Form.Label>
+            <Form.Control
               type="text"
               value={author}
               onChange={({ target }) => setAuthor(target.value)}
             />
-          </label>
-        </div>
-        <div>
-          <label>
-            url:
-            <input
+          </Form.Group>
+
+          <Form.Group className="mb-3">
+            <Form.Label>Url</Form.Label>
+            <Form.Control
               type="text"
               value={url}
               onChange={({ target }) => setUrl(target.value)}
             />
-          </label>
-        </div>
-        <button type="submit">create</button>
-      </form>
-    </>
+          </Form.Group>
+
+          <Button variant="primary" type="submit">
+            create
+          </Button>
+        </Form>
+      </Card.Body>
+    </Card>
   )
 }
 

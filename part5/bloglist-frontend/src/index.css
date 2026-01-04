@@ -1,6 +1,6 @@
 .success {
-  color: green;
-  background: lightgrey;
+  color: rgb(135, 255, 135);
+  background: rgb(28, 73, 42);
   font-size: 20px;
   border-style: solid;
   border-radius: 5px;
@@ -11,8 +11,8 @@
 }
 
 .error {
-  color: red;
-  background: lightgrey;
+  color: rgb(255, 70, 70);
+  background: rgb(41, 12, 12);
   font-size: 20px;
   border-style: solid;
   border-radius: 5px;

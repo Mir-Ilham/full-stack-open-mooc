@@ -13,11 +13,11 @@ import Blog from './components/Blog'
 import { useSelector, useDispatch } from 'react-redux'
 import { setNotification } from './reducers/notificationReducer'
 import { addBlog } from './reducers/blogReducer'
-import { logoutHelper, loginCheck } from './reducers/userReducer'
+import { loginCheck } from './reducers/userReducer'
 import { initializeUsers } from './reducers/allUsersReducer'
 import { initializeBlogs } from './reducers/blogReducer'
 
-import { Routes, Route, Link, useMatch } from 'react-router-dom'
+import { Routes, Route, useMatch } from 'react-router-dom'
 
 const App = () => {
   const dispatch = useDispatch()
@@ -54,12 +54,6 @@ const App = () => {
 
   const blogFormRef = useRef()
 
-  const handleLogout = () => {
-    dispatch(logoutHelper())
-
-    dispatch(setNotification('Logout successful', 'success', 5))
-  }
-
   const createBlog = (title, author, url) => {
     if (!author || !title || !url) {
       dispatch(setNotification('Complete all blog entries', 'error', 5))
@@ -78,19 +72,16 @@ const App = () => {
   }
 
   return (
-    <div>
-      <h1>Blogs App</h1>
+    <div className="container">
+      <h1 className="display-5">Blogs App</h1>
 
-      <Navigation />
-
-      {notification && <div className={notificationType}>{notification}</div>}
+      {notification && (
+        <div className={`${notificationType} mx-auto`}>{notification}</div>
+      )}
 
       {user ? (
         <div>
-          <div>
-            {user.username} is logged in{' '}
-            <button onClick={() => handleLogout()}>Logout</button>
-          </div>
+          <Navigation />
 
           <Togglable buttonLabel="Create new blog" ref={blogFormRef}>
             <CreateBlogForm createBlog={createBlog} />

@@ -1,7 +1,16 @@
 import { useSelector, useDispatch } from 'react-redux'
-import { likeBlogHelper, deleteBlogHelper, commentBlogHelper } from '../reducers/blogReducer'
+import {
+  likeBlogHelper,
+  deleteBlogHelper,
+  commentBlogHelper
+} from '../reducers/blogReducer'
 import { setNotification } from '../reducers/notificationReducer'
 import { useState } from 'react'
+
+import Button from 'react-bootstrap/Button'
+import Form from 'react-bootstrap/Form'
+import Card from 'react-bootstrap/Card'
+import ListGroup from 'react-bootstrap/ListGroup'
 
 const Blog = ({ blog }) => {
   const [comment, setComment] = useState('')
@@ -56,40 +65,54 @@ const Blog = ({ blog }) => {
   if (!blog) return <div>Loading...</div>
 
   return (
-    <div>
-      <h2>
-        {blog.title} - {blog.author}
-      </h2>
-      <p>
-        <a href="#">{blog.url}</a>
-      </p>
-      <p>
-        {blog.likes} likes
-        <button onClick={handleLikeBlog}>like</button>
-      </p>
-      {blog.user && <p>added by {blog.user.username}</p>}
+    <Card className="shadow mx-auto" style={{ maxWidth: 500 }}>
+      <Card.Body>
+        <Card.Title>
+          {blog.title} - {blog.author}
+        </Card.Title>
 
-      <h3>comments</h3>
+        <Card.Text>
+          <a href="#">{blog.url}</a>
+        </Card.Text>
 
-      <form onSubmit={handleCommentBlog}>
-        <input
-          type="text"
-          value={comment}
-          onChange={({ target }) => setComment(target.value)}
-        />
-        <button type="submit">add comment</button>
-      </form>
+        <Card.Text>
+          <span>{blog.likes} likes</span>
+          <Button
+            className="ml-3"
+            variant="outline-info"
+            onClick={handleLikeBlog}
+          >
+            like
+          </Button>
+        </Card.Text>
 
-      <ul>
-        {blog.comments.map((comment) => (
-          <li key={comment.id}>{comment.content}</li>
-        ))}
-      </ul>
+        {blog.user && <Card.Text>Added by {blog.user.username}</Card.Text>}
 
-      {blog.user && currentUser.username === blog.user.username && (
-        <button onClick={handleDeleteBlog}>remove</button>
-      )}
-    </div>
+        <h5 className="mt-3">comments</h5>
+        <ListGroup className="mt-3 mb-3">
+          {blog.comments.map((comment) => (
+            <ListGroup.Item key={comment.id}>{comment.content}</ListGroup.Item>
+          ))}
+        </ListGroup>
+
+        <Form onSubmit={handleCommentBlog}>
+          <Form.Control
+            type="text"
+            value={comment}
+            onChange={({ target }) => setComment(target.value)}
+          />
+          <Button className="mt-3" variant="outline-info" type="submit">
+            add comment
+          </Button>
+        </Form>
+
+        {blog.user && currentUser.username === blog.user.username && (
+          <Button className="mt-3" variant="danger" onClick={handleDeleteBlog}>
+            remove blog
+          </Button>
+        )}
+      </Card.Body>
+    </Card>
   )
 }
 

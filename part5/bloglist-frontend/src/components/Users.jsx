@@ -1,14 +1,16 @@
 import { Link } from 'react-router-dom'
+import Table from 'react-bootstrap/Table'
 
 const Users = ({ users }) => {
   return (
-    <div>
+    <div className="mt-3">
       <h2>Users</h2>
-      <table>
+
+      <Table striped>
         <thead>
           <tr>
-            <th>name</th>
-            <th>blogs created</th>
+            <th>Name</th>
+            <th>Blogs created</th>
           </tr>
         </thead>
 
@@ -22,7 +24,7 @@ const Users = ({ users }) => {
             </tr>
           ))}
         </tbody>
-      </table>
+      </Table>
     </div>
   )
 }
